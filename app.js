@@ -1,6 +1,6 @@
 (function(){
 /* app version: bump it (and CACHE in sw.js) in every change; shown in Options, on the home page and on the login screen */
-const APP_VERSION='1.17.1';
+const APP_VERSION='1.18.0';
 /* preview build (claude.ai link for testing before production): no Firebase, games stay in this browser */
 const PREVIEW=!!window.HGO_PREVIEW;
 const LS='hgo.games.v1', LS_CUR='hgo.current.v1', LS_LANG='hgo.lang', LS_HELP='hgo.helpSeen.v1';
@@ -89,7 +89,7 @@ pt:{
   convIntQ:'INT na conversão. A defesa devolveu-a para pontos?', whoSack:'Quem fez o sack', whoInt:'Quem intercetou', defense:'defesa',
   result:'Resultado', resSub:'escolhe antes do número', mapField:'Campo', glNote:'End zone em cima', losNote:'Linha de scrimmage entre Curto e Atrás',
   convs:'Conversões', convTries:'Tentativas', convGood:'Good %', marksConv:'+1 / +2 = conversão good, x = no good, INT = interceção.',
-  defTable:s=>`Defesa ${s}: INT e sacks`, thDef:['Nº','INT','Pick-6','Sacks'], byTag:n=>'por '+(n!=null?pk(n):'sem nº'), retTag:n=>`devolvida +${n}`,
+  defTable:s=>`Defesa ${s}: INT e sacks`, thDef:['Nº','INT','Pick-6','Sacks'], byTag:(n,nm)=>'por '+(n!=null?pk(n)+(nm?' '+esc(nm):''):'sem nº'), retTag:n=>`devolvida +${n}`,
   halfT:'Intervalo', halfS:s=>`a 2ª parte começa com ${s} a atacar`, h1:'1ª P', h2:'2ª P', game_:'Jogo todo',
   pick6Q:'Interceção. Foi devolvida para TD (pick-6)?', pick6Yes:'Sim, pick-6', pick6No:'Não', pick6Done:s=>`Pick-6: +6 para ${s}`,
   follows:'Sigo', roleA:'Adversário', roleB:'As duas', roleQ:'Que equipa segues neste jogo?',
@@ -139,6 +139,7 @@ pt:{
   quickOn:'ligado: zona e resultado, sem números', quickOff:'desligado: com números de camisola', quickNote:'Modo rápido: o resultado grava a jogada, sem números. Muda em Opções.',
   hQuick:'Toca na <b>zona</b> e depois no <b>resultado</b>. A jogada fica gravada.', hQuick2:'Agora toca no <b>resultado</b> para gravar.', hRunQ:'Corrida: toca numa das zonas curtas e escolhe Corrida ou TD.', resSubQ:'grava a jogada',
   roleHs2:s=>`Registas quando ${s} ataca`, xTag:'scouting',
+  whoBtn:'Nomes por jogo', whoT:'Nomes por jogo', whoLead:'Para equipas que trocam de números: escreve quem usou cada número neste jogo. As stats passam a somar pelo nome em todos os jogos. As jogadas não mudam e podes corrigir quando quiseres. Quem ficar sem nome conta pelo número.', whoSave:'Guardar nomes', whoSaved:'Nomes guardados', whoNone:'Este jogo não tem números registados desta equipa.',
   tmEdit:'Ficha da equipa', tmT:'Ficha da equipa', tmColor:'Cor', tmPlayers:'Jogadores', tmPlayersN:'Nome de cada número de camisola. Aparece no registo, nas tabelas e no resumo.', tmNamePh:'nome',
   tmNoNums:'Ainda não há números registados para esta equipa.', tmSame:'É a mesma equipa que', tmSameN:'Marca os nomes escritos de outra forma noutros jogos. Esses jogos passam a contar para esta equipa no relatório.',
   tmSave:'Guardar ficha', tmSaved:'Ficha guardada', planT:'Plano de jogo', planPh:'ex.: cobrir o #13 em Curto Dir; blitz no 3º down; atacar Fundo Esq', planSaved:'Plano guardado',
@@ -264,7 +265,7 @@ en:{
   convIntQ:'INT on the conversion. Did the defense return it for points?', whoSack:'Who made the sack', whoInt:'Who intercepted', defense:'defense',
   result:'Result', resSub:'pick it before the number', mapField:'Field', glNote:'End zone at the top', losNote:'Line of scrimmage between Short and Behind',
   convs:'Conversions', convTries:'Attempts', convGood:'Good %', marksConv:'+1 / +2 = good conversion, x = no good, INT = interception.',
-  defTable:s=>`${s} defense: INT and sacks`, thDef:['#','INT','Pick-6','Sacks'], byTag:n=>'by '+(n!=null?pk(n):'no #'), retTag:n=>`returned +${n}`,
+  defTable:s=>`${s} defense: INT and sacks`, thDef:['#','INT','Pick-6','Sacks'], byTag:(n,nm)=>'by '+(n!=null?pk(n)+(nm?' '+esc(nm):''):'no #'), retTag:n=>`returned +${n}`,
   halfT:'Halftime', halfS:s=>`2nd half starts with ${s} on offense`, h1:'1st H', h2:'2nd H', game_:'Whole game',
   pick6Q:'Interception. Returned for a TD (pick-6)?', pick6Yes:'Yes, pick-6', pick6No:'No', pick6Done:s=>`Pick-6: +6 for ${s}`,
   follows:'Following', roleA:'Opponent', roleB:'Both', roleQ:'Which team do you follow in this game?',
@@ -314,6 +315,7 @@ en:{
   quickOn:'on: zone and result, no numbers', quickOff:'off: with jersey numbers', quickNote:'Quick mode: the result saves the play, with no numbers. Change it in Options.',
   hQuick:'Tap the <b>zone</b>, then the <b>result</b>. The play is saved.', hQuick2:'Now tap the <b>result</b> to save.', hRunQ:'Run: tap one of the short zones and pick Run or TD.', resSubQ:'saves the play',
   roleHs2:s=>`You track when ${s} is on offense`, xTag:'scouting',
+  whoBtn:'Names per game', whoT:'Names per game', whoLead:'For teams that swap numbers: type who wore each number in this game. The stats then add up by name across every game. The plays do not change and you can fix it at any time. Anyone without a name counts by number.', whoSave:'Save names', whoSaved:'Names saved', whoNone:'This game has no numbers tracked for this team.',
   tmEdit:'Team sheet', tmT:'Team sheet', tmColor:'Color', tmPlayers:'Players', tmPlayersN:'The name for each jersey number. It shows in tracking, in the tables and in the summary.', tmNamePh:'name',
   tmNoNums:'No numbers tracked for this team yet.', tmSame:'Same team as', tmSameN:'Tick the names written another way in other games. Those games then count for this team in the report.',
   tmSave:'Save sheet', tmSaved:'Sheet saved', planT:'Game plan', planPh:'e.g. cover #13 on Short Right; blitz on 3rd down; attack Deep Left', planSaved:'Plan saved',
@@ -456,6 +458,7 @@ function helpData(){
       <li><b>Drives</b>: pontos por drive e como acabam, a atacar e a defender.</li>
       <li><b>Por jogada do playbook</b> (só nos Hammers): quantas vezes chamamos cada jogada, em que downs e como corre. Toca numa jogada para filtrar o mapa. Os nomes vêm da tape review.</li>
       <li><b>Como defendem</b>: para onde se lhes atira e quem faz as jogadas (flags, PBU, INT, sacks).</li>
+      <li><b>Nomes por jogo</b>: se os jogadores trocam de número de jogo para jogo, escreve quem usou cada número em cada jogo. Os alvos, QB e defesa passam a somar pelo nome. Também abre na <b>Análise</b> do jogo.</li>
       <li><b>Jogos incluídos</b>: toca num jogo para o tirar do relatório.</li>
       <li><b>+ Nova equipa</b>: cria a ficha de um adversário antes do primeiro jogo (nome e competição), para preparar os jogadores e o plano de jogo. O primeiro jogo registado com esse nome junta-se a ela.</li>
       <li>Os nomes das equipas comparam-se sem maiúsculas, acentos nem espaços a mais: "Águias", "aguias" e "AGUIAS " são a mesma equipa. Para nomes diferentes da mesma equipa (por exemplo "Lumberjacks" e "Jacks"), usa "é a mesma equipa que" na ficha.</li>
@@ -569,6 +572,7 @@ function helpData(){
       <li><b>Drives</b>: points per drive and how drives end, on offense and on defense.</li>
       <li><b>By playbook call</b> (Hammers only): how often we call each play, on which downs and how it goes. Tap a play to filter the map. Play names come from the tape review.</li>
       <li><b>How they defend</b>: where teams throw on them and who makes the plays (flags, PBU, INT, sacks).</li>
+      <li><b>Names per game</b>: if players change numbers from game to game, type who wore each number in each game. Targets, QBs and defense then add up by name. It also opens from the game's <b>Analysis</b>.</li>
       <li><b>Games included</b>: tap a game to leave it out of the report.</li>
       <li><b>+ New team</b>: creates an opponent's sheet before the first game (name and competition), to prepare the players and the game plan. The first game tracked with that name joins it.</li>
       <li>Team names are compared without case, accents or extra spaces: "Águias", "aguias" and "AGUIAS " are the same team. For different names of the same team (for example "Lumberjacks" and "Jacks"), use "same team as" on the sheet.</li>
@@ -747,7 +751,25 @@ function aliasOf(base){
 const isNm=v=>v!=null&&v!==''&&!/^-?\d+$/.test(String(v));
 const pk=v=>isNm(v)?esc(String(v)):'#'+v;
 const pkParse=v=>v==null||v===''?null:isNm(v)?String(v):+v;
-const pName=(key,n)=>{const d=key&&teamDoc(key);return d&&d.players&&n!=null&&!isNm(n)?d.players[n]||'':''};
+const sheetName=(key,n)=>{const d=key&&teamDoc(key);return d&&d.players&&n!=null&&!isNm(n)?d.players[n]||'':''};
+/* names per game: G.who[side][number] = name, for teams whose players change numbers. The plays keep the number;
+   the analysis and the report read them through named(), so the same name adds up across games */
+function whoNames(key){const m={};scoutGames().forEach(x=>{if(x.who)['H','A'].forEach(s=>{const w=x.who[s];if(w&&scKeyOf(x,s)===key)
+  Object.values(w).forEach(n=>{if(n&&!m[normName(n)])m[normName(n)]=n})})});return m}
+/* a sheet name also used per game: the plays that are really that player already carry the name, so a bare number is someone else */
+const pName=(key,n)=>{const v=sheetName(key,n);return v&&whoNames(key)[normName(v)]?'':v};
+/* the name of a number in the open game */
+const gName=(side,n)=>{if(n==null||isNm(n))return '';const w=(g.who||{})[side]||{};if(w[n])return w[n];
+  const v=sheetName(scKeyOf(g,side),n);return v&&Object.values(w).some(x=>normName(x)===normName(v))?'':v};
+const gTxt=(side,n)=>n==null?t('noNum'):pk(n)+(gName(side,n)?' '+esc(gName(side,n)):'');
+function named(G,events){
+  const mk=side=>{const key=scKeyOf(G,side), w=(G.who||{})[side]||{}, used=whoNames(key), here=new Set(Object.values(w).map(normName));
+    return v=>{if(v==null)return v;if(isNm(v))return used[normName(v)]||v;if(w[v])return pkParse(used[normName(w[v])]||w[v]);
+      const k=normName(sheetName(key,v));return k&&used[k]&&!here.has(k)?used[k]:v}};
+  const f={H:mk('H'),A:mk('A')};
+  return events.map(e=>{if(e.t!=='play'&&e.t!=='conv')return e;const c={...e};
+    ['rec','qb'].forEach(k=>{if(c[k]!=null)c[k]=f[e._side](c[k])});['dby','fby','pbu'].forEach(k=>{if(c[k]!=null)c[k]=f[other(e._side)](c[k])});return c});
+}
 const numTxt=(key,n)=>n==null?t('noNum'):pk(n)+(pName(key,n)?' '+esc(pName(key,n)):'');
 const teamColor=key=>{const d=key&&teamDoc(key);return d&&d.color||null};
 /* ---------- current game ---------- */
@@ -1222,7 +1244,7 @@ function liveScoutHTML(st,s){
   const hg=H.filter(e=>isGL(e.zone)), gz=scTop(hg,e=>e.zone);
   if(st.goal&&gz&&hg.length>=3)line+=' · '+t('lsGl',zoneName(gz[0]));
   // what is different today (only once there are enough plays to compare)
-  const T=plays(g.events,s), al=[];
+  const T=plays(named(g,g.events),s), al=[];
   if(T.length>=6){
     const rr=l=>l.filter(e=>e.kind==='run').length/l.length, rh=rr(H), rt=rr(T);
     if(Math.abs(rt-rh)>=.2)al.push(t('alRun',pct(Math.round(rt*100),100),pct(Math.round(rh*100),100)));
@@ -1237,6 +1259,8 @@ function liveScoutHTML(st,s){
   return `<button class="scoutbar" data-act="scout" data-key="${esc(key)}"><span class="lbl2">${t('lsT',ready.length)}</span><b>${line}</b>${al.map(a=>`<span class="alert">⚠ ${a}</span>`).join('')}</button>`;
 }
 /* the team sheet keeps what was typed when it redraws (a color, a number added) */
+/* names per game: what is typed stays while switching games; everything is saved together */
+function whoKeep(){const d={};document.querySelectorAll('#layer [data-wn]').forEach(i=>{d[i.dataset.wn]=i.value});sheet.nd={...(sheet.nd||{}),[sheet.gid]:{...((sheet.nd||{})[sheet.gid]||{}),...d}}}
 function teKeep(){const L=document.getElementById('layer');if(!L||!sheet)return;const dp={};L.querySelectorAll('[data-pn]').forEach(i=>{dp[i.dataset.pn]=i.value});sheet.dp=dp;
   const nm=L.querySelector('#te-name');if(nm)sheet.nm=nm.value;const al=L.querySelectorAll('[data-al]');if(al.length)sheet.al=[...al].filter(i=>i.checked).map(i=>i.dataset.al)}
 /* the game plan for this opponent, folded, above the field */
@@ -1251,7 +1275,7 @@ function slotsHTML(s){
   return `<div class="slots">${slot(t('tZone'),d&&d.zone?zoneName(d.zone):null,!d)}
     ${slot(d&&d.kind==='conv'?t('conv')+' '+d.pts+' pt':t('result'),d&&d.res?RES[d.res]:runMode?t('tagR'):null,false,d&&d.res?'r-'+d.res:'')}
     ${g.quick?'':slot(numL,by?(d.rec!=null?pk(d.rec):t('noNumShort')):null,!!d&&!by)+(d&&d.res==='INT'&&d.kind!=='conv'?slot(t('whoInt'),null,by):'')}
-    ${g.quick||(d&&d.kind==='run')||runMode?'':`<button class="slot qbslot${g.curQb[s]!=null?' set':''}" data-act="qbpick" data-side="${s}"><small>QB</small><b>${g.curQb[s]!=null?numTxt(scKeyOf(g,s),g.curQb[s]):'—'}</b></button>`}</div>`;
+    ${g.quick||(d&&d.kind==='run')||runMode?'':`<button class="slot qbslot${g.curQb[s]!=null?' set':''}" data-act="qbpick" data-side="${s}"><small>QB</small><b>${g.curQb[s]!=null?gTxt(s,g.curQb[s]):'—'}</b></button>`}</div>`;
 }
 /* the field from the offense's point of view (it always attacks to the right): own end zone, yard lines, midfield, the other end zone.
    Spots are yards from the offense's own goal line (0 to 50). */
@@ -1378,8 +1402,7 @@ function regView(st){
   const roster=[...g.roster[ns]].sort((a,b)=>byStep?a-b:((cnt[b]||0)-(cnt[a]||0)||a-b));
   const ready=!!draft;
   const lastRec=byStep?null:(()=>{for(let i=g.events.length-1;i>=0;i--){const e=g.events[i];if(e.t==='play'&&e._side===s&&e.rec!=null&&!e.annul)return e.rec}return null})();
-  const nkey=scKeyOf(g,ns);
-  const nums=roster.map(n=>`<button class="n num ${ready?'ready':''}${n===lastRec?' last':''}" data-act="num" data-n="${n}">#${n}${pName(nkey,n)?`<span class="nm">${esc(pName(nkey,n))}</span>`:''}${!byStep&&cnt[n]?`<small>${cnt[n]} ${t('targets')}</small>`:''}${n===lastRec?`<i class="lastdot" title="${t('lastRec')}"></i>`:''}</button>`).join('')
+  const nums=roster.map(n=>`<button class="n num ${ready?'ready':''}${n===lastRec?' last':''}" data-act="num" data-n="${n}">#${n}${gName(ns,n)?`<span class="nm">${esc(gName(ns,n))}</span>`:''}${!byStep&&cnt[n]?`<small>${cnt[n]} ${t('targets')}</small>`:''}${n===lastRec?`<i class="lastdot" title="${t('lastRec')}"></i>`:''}</button>`).join('')
     +`<button class="n none" data-act="nonum" ${ready?'':'disabled'} aria-label="${t('saveNoNum')}">?<small>${t('noNumShort')}</small></button>`
     +`<button class="n add" data-act="addnum" aria-label="${t('newNum')}">+</button>`;
   const numLbl=byStep?(draft.kind==='sack'?t('whoSack'):t('whoInt')):t('receiver');
@@ -1454,7 +1477,12 @@ function anaPlays(ignoreRec){
     &&(e.t==='conv'||!an.down||e._down===an.down)&&(e.t==='conv'||!an.dist||distB(e._dist)===an.dist)&&(ignoreRec||an.rec==null||e.rec===an.rec));
 }
 function anaView(){
+  replay();const own=g.events;g.events=named(g,own);
+  try{return anaHTML()}finally{g.events=own}
+}
+function anaHTML(){
   replay();
+  const plab=(k,sd)=>{const n=pName(scKeyOf(g,sd),k);return pk(k)+(n?`<small class="pn">${esc(n)}</small>`:'')};
   const conv=an.area==='conv', gl=an.area!=='field';
   const ROWS=gl?t('glRows'):t('rows'), COLS=t('cols');
   const P=anaPlays(false), all=anaPlays(true), base=anaBase();
@@ -1472,11 +1500,11 @@ function anaView(){
   const rows=Object.entries(by).map(([k,l])=>{const p=l.filter(isPassLike);return{k,t:p.length,c:p.filter(isComp).length,td:l.filter(e=>e.res==='TD').length,int:p.filter(e=>e.res==='INT').length,r:l.filter(e=>e.kind==='run').length,
       y:sum(l.filter(e=>e.res!=='INT'),'yds'),yac:sum(l,'yac'),hy:l.some(e=>ydsOf(e)!=null)}})
     .sort((a,b)=>b.t-a.t||b.r-a.r);
-  const tbody=rows.map(r=>`<tr data-act="anrec" data-r="${esc(r.k)}" aria-selected="${String(an.rec)===r.k}"><td class="jn">${r.k==='?'?t('noNum'):pk(r.k)}</td><td>${r.t}</td><td>${r.c}</td><td>${pct(r.c,r.t)}</td>${hasY?`<td>${r.hy?r.y:'-'}</td><td>${r.hy?r.yac:'-'}</td>`:''}<td>${r.td}</td><td>${r.int}</td><td>${r.r}</td></tr>`).join('');
+  const tbody=rows.map(r=>`<tr data-act="anrec" data-r="${esc(r.k)}" aria-selected="${String(an.rec)===r.k}"><td class="jn">${r.k==='?'?t('noNum'):plab(r.k,an.side)}</td><td>${r.t}</td><td>${r.c}</td><td>${pct(r.c,r.t)}</td>${hasY?`<td>${r.hy?r.y:'-'}</td><td>${r.hy?r.yac:'-'}</td>`:''}<td>${r.td}</td><td>${r.int}</td><td>${r.r}</td></tr>`).join('');
   const thP2=hasY?[...t('thP').slice(0,4),lang==='pt'?'Jd':'Yds','YAC',...t('thP').slice(4)]:t('thP');
   // by QB and by play name (tape review fields)
   const qbs={};all.filter(e=>e.qb!=null&&isPassLike(e)).forEach(e=>{(qbs[e.qb]=qbs[e.qb]||[]).push(e)});
-  const qrows=Object.entries(qbs).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const q=qbLine(l);return `<tr><td class="jn">${pk(k)}</td><td>${q.n}</td><td>${q.c}</td><td>${pct(q.c,q.n)}</td>
+  const qrows=Object.entries(qbs).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const q=qbLine(l);return `<tr><td class="jn">${plab(k,an.side)}</td><td>${q.n}</td><td>${q.c}</td><td>${pct(q.c,q.n)}</td>
       <td>${q.yds}</td><td>${q.air}</td><td>${q.td}</td><td>${q.int}</td><td>${q.fd}</td><td>${q.rt}</td></tr>`}).join('');
   const calls={};all.filter(e=>e.call).forEach(e=>{(calls[e.call]=calls[e.call]||[]).push(e)});
   const crows=Object.entries(calls).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const p=l.filter(isPassLike),y=l.filter(e=>ydsOf(e)!=null);
@@ -1497,7 +1525,7 @@ function anaView(){
     if(e.pbu!=null)dk(e.pbu).b++;
   });
   const hasDT=Object.values(dv).some(v=>v.f||v.b);
-  const drows=Object.entries(dv).sort((a,b)=>(b[1].i+b[1].s+b[1].f+b[1].b)-(a[1].i+a[1].s+a[1].f+a[1].b)).map(([k,v])=>`<tr><td class="jn">${k==='?'?t('noNum'):pk(k)}</td>${hasDT?`<td>${v.f}</td><td>${v.b}</td>`:''}<td>${v.i}</td><td>${v.p6}</td><td>${v.s}</td></tr>`).join('');
+  const drows=Object.entries(dv).sort((a,b)=>(b[1].i+b[1].s+b[1].f+b[1].b)-(a[1].i+a[1].s+a[1].f+a[1].b)).map(([k,v])=>`<tr><td class="jn">${k==='?'?t('noNum'):plab(k,other(an.side))}</td>${hasDT?`<td>${v.f}</td><td>${v.b}</td>`:''}<td>${v.i}</td><td>${v.p6}</td><td>${v.s}</td></tr>`).join('');
   const forms=[...new Set(g.events.filter(e=>e.t==='play'&&e._side===an.side&&e.form).map(e=>e.form))];
   const seg=(key,opts,cls='')=>`<div class="seg ${cls}">${opts.map(([v,l,c])=>`<button class="${c||''}" data-act="an" data-k="${key}" data-v="${v}" aria-pressed="${String(an[key])===String(v)}">${l}</button>`).join('')}</div>`;
   const D=t('downs'), thP=t('thP'), thD=t('thD');
@@ -1511,6 +1539,7 @@ function anaView(){
       ${forms.length&&!conv?seg('form',[['',t('allF')],...forms.map(f=>[esc(f),esc(f)])]):''}
       <label class="check" style="padding:6px 10px"><input type="checkbox" id="an-annul" data-act="anannul" ${an.annul?'checked':''}>${t('inclAnnul')}</label>
       <button class="btn" data-act="scout" data-key="${esc(scKeyOf(g,an.side))}">◎ ${t('scBtn')}</button>
+      ${readOnly()?'':`<button class="btn" data-act="who" data-key="${esc(scKeyOf(g,an.side))}" data-g="${g.id}">✎ ${t('whoBtn')}</button>`}
       ${qh('analysis')}
     </div>
     <div class="tiles">${tiles.map(([v,l])=>`<div class="tile"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -1521,7 +1550,7 @@ function anaView(){
         <div class="toolbar"><h3>${t('distribution')}${an.rec!=null?' · '+pk(an.rec):''}</h3>${zoneModes('an',an.mode)}</div>
         ${zoneMap(P,gl,an.mode,'an')}
         ${zoneLegend(an.mode)}${P.some(e=>e.vt!=null)?`<button class="btn" data-act="zdet" data-z="an|all">▶ ${t('vFilt',P.filter(e=>e.vt!=null).length)}</button>`:''}
-        ${an.rec!=null?`<button class="btn" data-act="anrec" data-r="${an.rec}">${t('showAll')}</button>`:''}
+        ${an.rec!=null?`<button class="btn" data-act="anrec" data-r="${esc(an.rec)}">${t('showAll')}</button>`:''}
       </section>
       ${conv?'':chartsHTML(P,base,all)}</div>
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
@@ -1691,10 +1720,10 @@ function scoutFetch(G){
   cloud.db.collection(`games/${G.id}/events`).orderBy('ts').limit(1000).get()
     .then(r=>{const m={};r.docs.forEach(d=>{m[d.id]=d.data()});scoutEv[G.id]={m}})
     .catch(()=>{scoutEv[G.id]={m:(c&&c.m)||null,err:true}})
-    .then(()=>{if(view==='scout'||view==='reg')render()});
+    .then(()=>{if(view==='scout'||view==='reg')render();if(sheet&&sheet.kind==='who'&&sheet.gid===G.id){whoKeep();renderSheet()}});
 }
 const scoutReady=G=>G.store!=='cloud'||G.id===cloud.subGid||!!(scoutEv[G.id]&&scoutEv[G.id].m);
-function scoutGame(G){const X={...G,events:sortEv(G.store==='cloud'?cloudEvents(G.id):clone(G.events||[]))};X.st=replay(X);
+function scoutGame(G){const X={...G,events:sortEv(G.store==='cloud'?cloudEvents(G.id):clone(G.events||[]))};X.st=replay(X);X.events=named(X,X.events);
   const lbl=(G.date||'')+' · vs '+(G.opp||'');X.events.forEach(e=>{e._g=lbl;e._gid=G.id});return X}
 const scTop=(arr,f)=>{const m={};arr.forEach(e=>{const k=f(e);if(k!=null)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||null};
 /* field position: 1 = own half, 2 = beyond midfield (goal to go), 0 = unknown */
@@ -1724,7 +1753,7 @@ function scoutView(){
   const avgPts=k=>nG?(X.reduce((a,x)=>a+x.st.score[x[k]],0)/nG).toFixed(1):'-', WDL=t('scWDL'), vsUs=!us&&X.length&&X.every(x=>!x.scout);
   const doc=teamDoc(team.key)||{}, col=doc.color;
   const hero=`<section class="hero sc-hero side-${S}"${col?` style="--tc:${esc(col)}"`:''}><span class="lbl2">${tag(team)}${team.demo?' · '+t('sample'):''} · ${t('scGamesN',nG)}</span>
-      <div class="sc-name"><div class="gtxt"><b>${name}</b></div><button class="btn noprint" data-act="teamedit" data-key="${esc(team.key)}">✎ ${t('tmEdit')}</button></div>
+      <div class="sc-name"><div class="gtxt"><b>${name}</b></div><button class="btn noprint" data-act="teamedit" data-key="${esc(team.key)}">✎ ${t('tmEdit')}</button>${team.games.some(G=>!G.extra)?`<button class="btn noprint" data-act="who" data-key="${esc(team.key)}">✎ ${t('whoBtn')}</button>`:''}</div>
       <div class="sc-stats">
         <div><b class="num">${W}${WDL[0]} ${nG-W-Lo}${WDL[1]} ${Lo}${WDL[2]}</b><small>${t('scRecord')}${vsUs?' '+t('scRecVs'):''}</small></div>
         <div><b class="num">${avgPts('S')}</b><small>${t('scPtsFor')}</small></div>
@@ -1851,13 +1880,13 @@ function logView(){
     if(e.t==='half')return `<div class="ev"><span class="sd"></span><span class="dn">½</span><span class="tx"><b>${t('halfT')}</b></span><span class="ops">${delB(e)}</span></div>`;
     if(e.t==='conv'){
       const rt={G:`<span class="tag C">${t('convRes').G}</span>`,NG:`<span class="tag X">${t('convRes').NG}</span>`,INT:'<span class="tag INT">INT</span>'}[e.res];
-      return `<div class="ev">${sd(e)}<span class="dn">+${e.pts}</span><span class="tx"><b>${e.rec!=null?pk(e.rec):t('noNum')}</b>${rt}<span class="tag">${t('conv')}</span>${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}
-        ${e.res==='INT'?`<span class="tag">${t('byTag',e.dby)}</span>${e.ret?`<span class="tag TD">${t('retTag',e.ret)}</span>`:''}`:''}</span><span class="ops">${delB(e)}</span></div>`;
+      return `<div class="ev">${sd(e)}<span class="dn">+${e.pts}</span><span class="tx"><b>${gTxt(e._side,e.rec)}</b>${rt}<span class="tag">${t('conv')}</span>${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}
+        ${e.res==='INT'?`<span class="tag">${t('byTag',e.dby,gName(other(e._side),e.dby))}</span>${e.ret?`<span class="tag TD">${t('retTag',e.ret)}</span>`:''}`:''}</span><span class="ops">${delB(e)}</span></div>`;
     }
     const resTag={C:`<span class="tag C">${t('tagC')}</span>`,X:`<span class="tag X">${t('tagX')}</span>`,R:`<span class="tag">${t('tagR')}</span>`,TD:'<span class="tag TD">TD</span>',INT:'<span class="tag INT">INT</span>',SACK:`<span class="tag INT">${t('sack')}</span>`,SF:`<span class="tag INT">${t('safety')}</span>`,BS:`<span class="tag X">${t('badSnap')}</span>`}[e.res];
     return `<div class="ev ${e.annul?'annul':''}">${sd(e)}<span class="dn">${ord(e._down)}</span>
-      <span class="tx">${e.kind==='sack'||e.kind==='safety'||e.kind==='snap'?'':`<b>${e.rec!=null?pk(e.rec):t('noNum')}</b>`}${resTag}${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}${e.kind==='run'&&e.res==='TD'?`<span class="tag">${t('runLow')}</span>`:''}
-      ${(e.res==='INT'||e.res==='SACK')?`<span class="tag">${t('byTag',e.dby)}</span>`:''}
+      <span class="tx">${e.kind==='sack'||e.kind==='safety'||e.kind==='snap'?'':`<b>${gTxt(e._side,e.rec)}</b>`}${resTag}${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}${e.kind==='run'&&e.res==='TD'?`<span class="tag">${t('runLow')}</span>`:''}
+      ${(e.res==='INT'||e.res==='SACK')?`<span class="tag">${t('byTag',e.dby,gName(other(e._side),e.dby))}</span>`:''}
       ${e.fd?`<span class="tag">${t('fdLow')}</span>`:''}${e.form?`<span class="tag">${esc(e.form)}</span>`:''}${e.qb2?'<span class="tag">2 QB</span>':''}
       ${e.pick6?'<span class="tag TD">pick-6</span>':''}${e.pat!=null?`<span class="tag">${t('convTag',e.pat)}</span>`:''}${e._tod?`<span class="tag">${t('tod')}</span>`:''}${e.annul?`<span class="tag">${t('annulTag')}</span>`:''}${e.nr?`<span class="tag nr">${t('nrTag')}</span>`:''}</span>
       <span class="ops"><button data-act="annul" data-id="${e.id}">${e.annul?t('restore'):t('annul')}</button>${delB(e)}</span></div>`;
@@ -1950,7 +1979,7 @@ function tapePanel0(){
   const blk=(l,sub,body)=>`<div class="tblk"><div class="lbl"><span>${l}</span><span>${sub||''}</span></div>${body}</div>`;
   const chips=(k,opts,val,sug)=>`<div class="forms">${opts.map(([v,l])=>`<button class="f" data-act="tset" data-k="${k}" data-s="${esc(v)}" aria-pressed="${val===v}"${sug&&val===v?' data-sug':''}>${esc(l)}</button>`).join('')}`;
   const nums=(k,side,val,sug)=>{const R=[...new Set([...g.roster[side],...(val!=null&&!isNm(val)?[val]:[])])].sort((a,b)=>a-b), N=[...new Set([...tNames(side),...(isNm(val)?[val]:[])])];
-    return `<div class="tnums">${R.map(n=>`<button class="tn num" data-act="tset" data-k="${k}" data-n="${n}" aria-pressed="${val===n}"${sug&&val===n?' data-sug':''}>${n}</button>`).join('')}${N.map(n=>`<button class="tn tname" data-act="tset" data-k="${k}" data-s="${esc(n)}" aria-pressed="${val===n}"${sug&&val===n?' data-sug':''}>${esc(n)}</button>`).join('')}<button class="tn add" data-act="taddnum" data-k="${k}" data-side="${side}" aria-label="${t('newNum')}">+</button><button class="tn add tname" data-act="tname" data-k="${k}" data-side="${side}">${t('tName')}</button></div>`};
+    return `<div class="tnums">${R.map(n=>`<button class="tn num" data-act="tset" data-k="${k}" data-n="${n}" aria-pressed="${val===n}"${sug&&val===n?' data-sug':''}>${n}${gName(side,n)?`<small>${esc(gName(side,n))}</small>`:''}</button>`).join('')}${N.map(n=>`<button class="tn tname" data-act="tset" data-k="${k}" data-s="${esc(n)}" aria-pressed="${val===n}"${sug&&val===n?' data-sug':''}>${esc(n)}</button>`).join('')}<button class="tn add" data-act="taddnum" data-k="${k}" data-side="${side}" aria-label="${t('newNum')}">+</button><button class="tn add tname" data-act="tname" data-k="${k}" data-side="${side}">${t('tName')}</button></div>`};
   const yds=(k,val)=>`<div class="tyds"><div class="tyv"><button class="tn" data-act="tadj" data-k="${k}" data-d="-1" aria-label="-1">−</button><b class="num">${val==null?'—':val}<span>${t('yardsShort')}</span></b>
       <button class="tn" data-act="tadj" data-k="${k}" data-d="1" aria-label="+1">+</button><button class="tn kp" data-act="tkp" data-k="${k}">123</button></div>
     <div class="tq">${[-5,0,3,5,10,15,20,30].map(n=>`<button class="tn num" data-act="tset" data-k="${k}" data-n="${n}" aria-pressed="${val===n}">${n>0?'+'+n:n}</button>`).join('')}</div></div>`;
@@ -2274,13 +2303,13 @@ function renderSheet(){
     const e=g.events.find(x=>x.id===sheet.id);
     if(!e){sheet=null;Lr.innerHTML='';return}
     const los=sheet.los, v=sheet.v, R={C:t('tagC'),R:t('tagR'),SACK:t('sack')}, dside=other(sheet.side);
-    h=`<div class="help-head"><h2>${R[e.res]}${e.rec!=null?' · '+numTxt(scKeyOf(g,sheet.side),e.rec):''}</h2><button class="ghost" data-act="postskip">${t('skip')}</button></div>
+    h=`<div class="help-head"><h2>${R[e.res]}${e.rec!=null?' · '+gTxt(sheet.side,e.rec):''}</h2><button class="ghost" data-act="postskip">${t('skip')}</button></div>
       ${spotBlock(los,v,sheet.side)}${e.res!=='SACK'?flagBlock(dside,sheet.f):''}
       <button class="primary" data-act="postok">${t('postSave')}</button>`;
   }else if(sheet.kind==='play'){
     // the play in one sheet: result, receiver (or runner), interceptor, where it ended and who pulled the flag
     const d=draft;if(!d){sheet=null;Lr.innerHTML='';return}
-    const sd=sheet.side, ds=other(sd), key=scKeyOf(g,sd), run=d.kind==='run', gain=d.res==='C'||d.res==='R';
+    const sd=sheet.side, ds=other(sd), run=d.kind==='run', gain=d.res==='C'||d.res==='R';
     const cnt={};g.events.forEach(x=>{if(x.t==='play'&&x._side===sd&&x.rec!=null)cnt[x.rec]=(cnt[x.rec]||0)+1});
     let lastRec=null;for(let i=g.events.length-1;i>=0;i--){const x=g.events[i];if(x.t==='play'&&x._side===sd&&x.rec!=null&&!x.annul){lastRec=x.rec;break}}
     // one row for passes and runs: Run turns the play into a run, Complete / Incomplete / INT into a pass, TD keeps the kind
@@ -2289,15 +2318,15 @@ function renderSheet(){
     h=`<div class="help-head"><h2>${zoneName(d.zone)}<small class="pk-dd">${st.spot!=null?ddTxt({_down:st.down,_dist:st.goal?FIELD-st.spot:MID-st.spot,_goal:st.goal}):ord(st.down)+' '+t('down')}</small></h2><button class="ghost" data-act="pkcancel">${t('cancel')}</button></div>
       <div class="resrow">${opts.map(([v,l])=>`<button class="rb rb-${v}" data-act="pkres" data-r="${v}" aria-pressed="${d.res===v}">${l}</button>`).join('')}</div>
       <span class="lbl2">${run?t('tRunner'):t('receiver')} · ${sideName(sd)}</span>
-      <div class="tnums">${recs.map(n=>`<button class="tn num${n===lastRec?' last':''}" data-act="pkrec" data-n="${n}" aria-pressed="${d.rec===n}">${n}${pName(key,n)?`<small>${esc(pName(key,n))}</small>`:cnt[n]?`<small>${cnt[n]} ${t('targets')}</small>`:''}</button>`).join('')}</div>
+      <div class="tnums">${recs.map(n=>`<button class="tn num${n===lastRec?' last':''}" data-act="pkrec" data-n="${n}" aria-pressed="${d.rec===n}">${n}${gName(sd,n)?`<small>${esc(gName(sd,n))}</small>`:cnt[n]?`<small>${cnt[n]} ${t('targets')}</small>`:''}</button>`).join('')}</div>
       <div class="tm-add"><input class="field-in" id="pk-rn" type="number" inputmode="numeric" min="0" max="99" placeholder="${t('tmNumPh')}"><button class="btn" data-act="pkaddrec">+ ${t('tmAddNum')}</button></div>
       ${d.res==='INT'?numBlock(t('whoInt'),ds,'pkby',d.by,'pk-in','pkaddby'):''}
       ${gain?spotBlock(sheet.los,d.v??null,sd)+flagBlock(ds,d.f):''}
-      <button class="primary" data-act="pksave">${t('pkSave')}${d.rec!=null?' · #'+d.rec:''}</button>`;
+      <button class="primary" data-act="pksave">${t('pkSave')}${d.rec!=null?' · '+gTxt(sd,d.rec):''}</button>`;
   }else if(sheet.kind==='qbpick'){
-    const sd=sheet.side, key=scKeyOf(g,sd), cnt={};g.events.forEach(x=>{if(x.qb!=null&&x._side===sd)cnt[x.qb]=(cnt[x.qb]||0)+1});
+    const sd=sheet.side, cnt={};g.events.forEach(x=>{if(x.qb!=null&&x._side===sd)cnt[x.qb]=(cnt[x.qb]||0)+1});
     const R=[...g.roster[sd]].sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||a-b);
-    h=`<h2>QB · ${sideName(sd)}</h2><p>${t('qbLead')}</p><div class="tnums">${R.map(n=>`<button class="tn num" data-act="qbset" data-n="${n}" aria-pressed="${g.curQb[sd]===n}">${n}${pName(key,n)?`<small>${esc(pName(key,n))}</small>`:''}</button>`).join('')}</div>
+    h=`<h2>QB · ${sideName(sd)}</h2><p>${t('qbLead')}</p><div class="tnums">${R.map(n=>`<button class="tn num" data-act="qbset" data-n="${n}" aria-pressed="${g.curQb[sd]===n}">${n}${gName(sd,n)?`<small>${esc(gName(sd,n))}</small>`:''}</button>`).join('')}</div>
       <button class="big" data-act="qbset" data-n="">${t('qbNone')}</button><button class="ghost" data-act="close">${t('cancel')}</button>`;
   }else if(sheet.kind==='newteam'){
     const cs=allComps();
@@ -2307,6 +2336,20 @@ function renderSheet(){
         <button class="big" data-act="ntcomp" data-v="" aria-pressed="${!!sheet.compNew}">+ ${t('compOther')}</button></div>
       ${sheet.compNew?`<input class="field-in" id="nt-comp" maxlength="40" placeholder="${t('compPh')}" autocomplete="off">`:''}
       <button class="primary" data-act="ntcreate">${t('ntCreate')}</button><button class="ghost" data-act="close">${t('cancel')}</button>`;
+  }else if(sheet.kind==='who'){
+    const team=scoutTeams().find(x=>x.key===sheet.key)||{games:[],sideIn:{},name:''}, L=team.games.filter(G=>!G.extra).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.created||0)-(a.created||0));
+    const G=L.find(x=>x.id===sheet.gid)||L[0];if(!G){closeSheet();return}sheet.gid=G.id;scoutFetch(G);
+    const sd=team.sideIn[G.id], w=(G.who||{})[sd]||{}, nd=(sheet.nd||{})[G.id]||{}, cnt={}, vs=x=>esc((team.sideIn[x.id]==='H'?x.opp:x.scout?x.home:x.team)||'');
+    ((G.roster||{})[sd]||[]).forEach(n=>{cnt[n]=0});Object.keys(w).forEach(n=>{cnt[n]=0});
+    if(scoutReady(G)){const X={...G,events:sortEv(G.id===g.id?clone(g.events):G.store==='cloud'?cloudEvents(G.id):clone(G.events||[]))};replay(X);
+      X.events.forEach(e=>{if(e.t==='play'||e.t==='conv')new Set((e._side===sd?['rec','qb']:['dby','fby','pbu']).map(k=>e[k]).filter(n=>n!=null&&!isNm(n))).forEach(n=>{cnt[n]=(cnt[n]||0)+1})})}
+    const known=new Set([...Object.values(whoNames(team.key)),...Object.values((teamDoc(team.key)||{}).players||{}),...Object.values(sheet.nd||{}).flatMap(Object.values)].map(x=>x.trim()).filter(Boolean));
+    h=`<div class="help-head"><h2>${t('whoT')}</h2><button class="ghost" data-act="close" aria-label="${t('close')}">✕</button></div>
+      <p><b>${esc(team.name)}</b></p><p class="note">${t('whoLead')}</p>
+      <div class="who-g">${L.map(x=>`<button class="big" data-act="whog" data-g="${x.id}" aria-pressed="${x.id===G.id}">${esc(x.date||'')}<small>vs ${vs(x)} · ${esc(x.comp||'')}</small></button>`).join('')}</div>
+      <datalist id="dl-who">${[...known].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <div class="tm-players who-p">${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a-b).map(n=>`<label class="tm-p"><b class="num">#${n}${cnt[n]?`<small class="pn">${t('scPlaysN',cnt[n])}</small>`:''}</b><input class="field-in" data-wn="${n}" list="dl-who" maxlength="24" autocomplete="off" placeholder="${esc(sheetName(team.key,n)||t('tmNamePh'))}" value="${esc(nd[n]!=null?nd[n]:w[n]||'')}"></label>`).join('')||`<p class="note">${scoutReady(G)?t('whoNone'):t('scLoadingG')}</p>`}</div>
+      <button class="primary" data-act="whosave">${t('whoSave')}</button><button class="ghost" data-act="close">${t('cancel')}</button>`;
   }else if(sheet.kind==='teamedit'){
     const T=scoutTeams(), team=T.find(x=>x.key===sheet.key)||{games:[],side:'A',team:'',name:''}, d=teamDoc(sheet.key)||{}, us=team.side==='H';
     // numbers seen for this team: rosters of its games and the plays of the loaded ones
@@ -2515,8 +2558,7 @@ function spotBlock(los,v,side){
     ${los!=null?`<div class="fs-q">${[-5,-2,0,3,5,10,15,20].map(n=>`<button class="tn num" data-act="postv" data-n="${n}" aria-pressed="${v!=null&&v-los===n}">${n>0?'+'+n:n}</button>`).join('')}</div>`:''}`;
 }
 function numBlock(lbl,side,act,cur,inId,addAct){
-  const key=scKeyOf(g,side);
-  return `<span class="lbl2">${lbl} · ${sideName(side)}</span><div class="tnums">${[...g.roster[side]].sort((a,b)=>a-b).map(n=>`<button class="tn num" data-act="${act}" data-n="${n}" aria-pressed="${cur===n}">${n}${pName(key,n)?`<small>${esc(pName(key,n))}</small>`:''}</button>`).join('')}</div>
+  return `<span class="lbl2">${lbl} · ${sideName(side)}</span><div class="tnums">${[...g.roster[side]].sort((a,b)=>a-b).map(n=>`<button class="tn num" data-act="${act}" data-n="${n}" aria-pressed="${cur===n}">${n}${gName(side,n)?`<small>${esc(gName(side,n))}</small>`:''}</button>`).join('')}</div>
     <div class="tm-add"><input class="field-in" id="${inId}" type="number" inputmode="numeric" min="0" max="99" placeholder="${t('tmNumPh')}"><button class="btn" data-act="${addAct}">+ ${t('tmAddNum')}</button></div>`;
 }
 const flagBlock=(side,cur)=>numBlock(t('tFlag'),side,'postf',cur,'post-fn','postfn');
@@ -2546,7 +2588,7 @@ function toast(msg){
 function numSide(st){const s=draft&&draft.kind==='conv'?draft.side:st.poss;return draft&&draft.step==='by'?other(s):s}
 function csv(){
   replay();
-  const lines=g.events.filter(e=>e.t==='play'||e.t==='conv').map(e=>[g.date,g.team,g.comp,g.opp,e._half,e._side==='H'?(g.scout?g.home:'Hammers'):g.opp,e.t==='conv'?'':e._down,
+  const lines=named(g,g.events).filter(e=>e.t==='play'||e.t==='conv').map(e=>[g.date,g.team,g.comp,g.opp,e._half,e._side==='H'?(g.scout?g.home:'Hammers'):g.opp,e.t==='conv'?'':e._down,
     e.t==='conv'?t('kind').conv+' '+e.pts:t('kind')[e.kind],e.t==='conv'?t('kind').conv:isGL(e.zone)?'GL':t('mapField'),e.zone?zoneName(e.zone):'',e.rec??'',e.res,e.dby??'',
     e.fd?1:0,e.form||'',e.qb2?1:0,e.pick6?1:0,e.ret??'',e.annul?1:0,e.yds??'',e.yac??'',e.qb??'',e.call||'',e.fby??'',e.pbu??'',e.vt!=null?fmtT(e.vt):'',e.rv?1:0,e.note||'',e.t==='conv'||e._dist==null?'':e._goal?'goal':e._dist,e.t==='conv'?'':spotTxt(e._spot)]
     .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
@@ -2701,6 +2743,14 @@ document.addEventListener('click',ev=>{
       const key=aliasOf('A|'+teamForComp(cp)+'|'+normName(nm)), had=scoutTeams().find(x=>normKey(x.key)===normKey(key));
       if(had){sc.key=had.key;toast(t('ntExists'))}else{saveTeam(key,{name:nm,manual:true,comps:[cp]});sc.key=key;toast(t('ntMade'))}
       sc.off={};sc.comp=null;scReset();closeSheet();render();break}
+    case 'who':openSheet('who',{key:b.dataset.key,gid:b.dataset.g||null});break;
+    case 'whog':whoKeep();sheet.gid=b.dataset.g;renderSheet();break;
+    case 'whosave':{whoKeep();const {key,nd}=sheet, team=scoutTeams().find(x=>x.key===key);
+      if(team)team.games.forEach(G=>{const sd=team.sideIn[G.id], w=(G.who||{})[sd]||{}, ch={};
+        // an emptied name is saved as '' (the merge would keep the old one otherwise)
+        for(const n in nd[G.id]||{}){const v=nd[G.id][n].replace(/\s+/g,' ').trim();if(v!==(w[n]||''))ch[n]=v}
+        if(Object.keys(ch).length)storeOf(G).updGame(G.id,{who:{[sd]:ch}})});
+      an.rec=null;sc.rec=null;closeSheet();toast(t('whoSaved'));break}
     case 'teaddnum':{teKeep();const v=parseInt((document.getElementById('te-num')||{}).value,10);if(isNaN(v)){toast(t('typeNum'));break}
       sheet.extra=[...new Set([...(sheet.extra||[]),v])];renderSheet();const i=document.querySelector(`[data-pn="${v}"]`);if(i)i.focus();break}
     case 'tecol':teKeep();sheet.col=b.dataset.c;renderSheet();break;
@@ -2760,7 +2810,7 @@ document.addEventListener('click',ev=>{
     case 'tnameok':{const nm=(document.getElementById('pl-name').value||'').replace(/\s+/g,' ').trim();if(!nm){toast(t('tTypeName'));break}
       const {k,side}=sheet;sheet=null;document.getElementById('layer').innerHTML='';
       // a name on the team sheet with its number, or a number typed here, is saved as the number
-      const pl=(teamDoc(scKeyOf(g,side))||{}).players||{}, hit=Object.keys(pl).find(n=>normName(pl[n])===normName(nm));
+      const pl=(teamDoc(scKeyOf(g,side))||{}).players||{}, w=(g.who||{})[side]||{}, same=o=>Object.keys(o).find(n=>normName(o[n])===normName(nm)), inG=same(w), onS=same(pl), hit=inG!=null?inG:onS!=null&&!w[onS]?onS:null;
       let v=hit!=null?+hit:/^\d{1,2}$/.test(nm)?+nm:nm;
       if(isNm(v)){const old=tNames(side).find(x=>normName(x)===normName(v));if(old)v=old}
       else if(!g.roster[side].includes(v))updGame({roster:{[side]:[...g.roster[side],v]}});

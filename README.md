@@ -49,7 +49,8 @@ A app fica em https://gameops.hammersflagfootball.pt (registo DNS `CNAME gameops
 ```
 members/{email}                 role: "member" | "admin", name
 games/{gameId}                  equipa, competição, adversário, plantéis, formações,
-                                owner (email de quem criou), visibility: "team" | "private"
+                                owner (email de quem criou), visibility: "team" | "private",
+                                who (nome de cada número só neste jogo, por equipa)
 games/{gameId}/events/{eventId} cada jogada, falta, conversão, intervalo...
 teams/{teamId}                  ficha de cada equipa: nome, cor, nomes dos jogadores, outros nomes e plano de jogo
 ```
