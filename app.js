@@ -1,6 +1,6 @@
 (function(){
 /* app version: bump it (and CACHE in sw.js) in every change; shown in Options, on the home page and on the login screen */
-const APP_VERSION='1.18.0';
+const APP_VERSION='1.19.0';
 /* preview build (claude.ai link for testing before production): no Firebase, games stay in this browser */
 const PREVIEW=!!window.HGO_PREVIEW;
 const LS='hgo.games.v1', LS_CUR='hgo.current.v1', LS_LANG='hgo.lang', LS_HELP='hgo.helpSeen.v1';
@@ -85,10 +85,10 @@ pt:{
   addMember:'Acrescentar membro', roleMember:'Membro', roleAdmin:'Admin', memberS:'cria e edita jogos', adminS:'também gere membros',
   makeAdmin:'Tornar admin', makeMember:'Tornar membro', remove:'Remover', you:'tu', memberAdded:e=>`${e} acrescentado`,
   sack:'Sack', sacks:'Sacks', hSack:'Sack: toca no número de <b>quem fez o sack</b>.', hIntBy:'INT: agora toca no número de <b>quem intercetou</b>.',
-  hConv:p=>`Conversão de ${p} pt: toca na zona, escolhe o resultado e o número.`, convRes:{G:'Good',NG:'No Good',INT:'INT'}, convSkip:'Sem conversão', retYes:n=>`Sim, +${n}`,
+  hConv:p=>`Conversão de ${p} pt: toca na zona, escolhe o resultado e o número.`, convRes:{G:'Good',NG:'No Good',INT:'INT',SACK:'Sack'}, convSkip:'Sem conversão', retYes:n=>`Sim, +${n}`,
   convIntQ:'INT na conversão. A defesa devolveu-a para pontos?', whoSack:'Quem fez o sack', whoInt:'Quem intercetou', defense:'defesa',
   result:'Resultado', resSub:'escolhe antes do número', mapField:'Campo', glNote:'End zone em cima', losNote:'Linha de scrimmage entre Curto e Atrás',
-  convs:'Conversões', convTries:'Tentativas', convGood:'Good %', marksConv:'+1 / +2 = conversão good, x = no good, INT = interceção.',
+  convs:'Conversões', convTries:'Tentativas', convGood:'Good %', marksConv:'+1 / +2 = conversão good, x = no good, INT = interceção, sack conta como tentativa falhada.',
   defTable:s=>`Defesa ${s}: INT e sacks`, thDef:['Nº','INT','Pick-6','Sacks'], byTag:(n,nm)=>'por '+(n!=null?pk(n)+(nm?' '+esc(nm):''):'sem nº'), retTag:n=>`devolvida +${n}`,
   halfT:'Intervalo', halfS:s=>`a 2ª parte começa com ${s} a atacar`, h1:'1ª P', h2:'2ª P', game_:'Jogo todo',
   pick6Q:'Interceção. Foi devolvida para TD (pick-6)?', pick6Yes:'Sim, pick-6', pick6No:'Não', pick6Done:s=>`Pick-6: +6 para ${s}`,
@@ -261,10 +261,10 @@ en:{
   addMember:'Add member', roleMember:'Member', roleAdmin:'Admin', memberS:'creates and edits games', adminS:'also manages members',
   makeAdmin:'Make admin', makeMember:'Make member', remove:'Remove', you:'you', memberAdded:e=>`${e} added`,
   sack:'Sack', sacks:'Sacks', hSack:'Sack: tap the number of <b>who made the sack</b>.', hIntBy:'INT: now tap the number of <b>who intercepted</b>.',
-  hConv:p=>`${p} pt conversion: tap the zone, pick the result and the number.`, convRes:{G:'Good',NG:'No Good',INT:'INT'}, convSkip:'No conversion', retYes:n=>`Yes, +${n}`,
+  hConv:p=>`${p} pt conversion: tap the zone, pick the result and the number.`, convRes:{G:'Good',NG:'No Good',INT:'INT',SACK:'Sack'}, convSkip:'No conversion', retYes:n=>`Yes, +${n}`,
   convIntQ:'INT on the conversion. Did the defense return it for points?', whoSack:'Who made the sack', whoInt:'Who intercepted', defense:'defense',
   result:'Result', resSub:'pick it before the number', mapField:'Field', glNote:'End zone at the top', losNote:'Line of scrimmage between Short and Behind',
-  convs:'Conversions', convTries:'Attempts', convGood:'Good %', marksConv:'+1 / +2 = good conversion, x = no good, INT = interception.',
+  convs:'Conversions', convTries:'Attempts', convGood:'Good %', marksConv:'+1 / +2 = good conversion, x = no good, INT = interception, a sack counts as a failed attempt.',
   defTable:s=>`${s} defense: INT and sacks`, thDef:['#','INT','Pick-6','Sacks'], byTag:(n,nm)=>'by '+(n!=null?pk(n)+(nm?' '+esc(nm):''):'no #'), retTag:n=>`returned +${n}`,
   halfT:'Halftime', halfS:s=>`2nd half starts with ${s} on offense`, h1:'1st H', h2:'2nd H', game_:'Whole game',
   pick6Q:'Interception. Returned for a TD (pick-6)?', pick6Yes:'Yes, pick-6', pick6No:'No', pick6Done:s=>`Pick-6: +6 for ${s}`,
@@ -421,7 +421,7 @@ function helpData(){
     {id:'gl',t:'Goal line e conversões',b:`<p>Perto da end zone, toca em ${btn('','GL')} por cima do campo para usar o mapa de goal line: <b>EZ fundo</b> e <b>EZ frente</b> (a end zone em 2 faixas), <b>0-5</b> e <b>5-10 jardas</b>, sempre em 3 colunas. O GL desliga-se sozinho quando muda a posse.</p>
       <p>Depois de um TD aparece a barra <b>Conversão</b>:</p>
       <ol><li>Escolhe <b>1 pt</b> ou <b>2 pts</b>. Abre o mapa GL.</li>
-      <li>Toca na zona e escolhe ${btn('','Good')}, ${btn('','No Good')} ou ${btn('int','INT')}. Um passe incompleto é No Good.</li>
+      <li>Toca na zona e escolhe ${btn('','Good')}, ${btn('','No Good')} ou ${btn('int','INT')}. Um passe incompleto é No Good. Se o QB levar sack, toca em ${btn('int',t('sack'))} e no número de quem o fez.</li>
       <li>Toca no número do recetor. Se for INT, toca também em quem intercetou e diz se a defesa a devolveu. O retorno vale o mesmo que a tentativa: <b>+1</b> numa de 1 pt, <b>+2</b> numa de 2 pts.</li></ol>
       <p>Se não houve tentativa, toca em <b>Sem conversão</b>. Na Análise, escolhe <b>Campo</b>, <b>GL</b> ou <b>Conversões</b>.</p>`},
     {id:'buttons',t:'Botões',b:`<dl class="hl">
@@ -535,7 +535,7 @@ function helpData(){
     {id:'gl',t:'Goal line and conversions',b:`<p>Near the end zone, tap ${btn('','GL')} above the field to use the goal line map: <b>EZ back</b> and <b>EZ front</b> (the end zone in 2 bands), <b>0-5</b> and <b>5-10 yards</b>, always in 3 columns. GL turns off by itself when possession changes.</p>
       <p>After a TD the <b>Conversion</b> bar appears:</p>
       <ol><li>Pick <b>1 pt</b> or <b>2 pts</b>. The GL map opens.</li>
-      <li>Tap the zone and pick ${btn('','Good')}, ${btn('','No Good')} or ${btn('int','INT')}. An incomplete pass is No Good.</li>
+      <li>Tap the zone and pick ${btn('','Good')}, ${btn('','No Good')} or ${btn('int','INT')}. An incomplete pass is No Good. If the QB is sacked, tap ${btn('int',t('sack'))} and the number of who made it.</li>
       <li>Tap the receiver's number. On an INT, also tap who intercepted and say whether the defense returned it. The return is worth the same as the attempt: <b>+1</b> on a 1 pt try, <b>+2</b> on a 2 pt try.</li></ol>
       <p>If there was no attempt, tap <b>No conversion</b>. In Analysis, pick <b>Field</b>, <b>GL</b> or <b>Conversions</b>.</p>`},
     {id:'buttons',t:'Buttons',b:`<dl class="hl">
@@ -945,13 +945,18 @@ function tapZone(z){
   if(draft&&(draft.kind==='pass'||draft.kind==='run')&&!draft.step&&postOn()){const st=replay();openSheet('play',{los:st.spot,side:st.poss})}
 }
 /* quick mode (games between other teams): the result saves the play, with no numbers */
-function tapRes(r){if(!draft)return;draft.res=r;if(g.quick){draft.rec=null;draft.by=null;return finalize()}render()}
-function startSack(){draft={kind:'sack',zone:null,res:'SACK',step:'by'};runMode=false;if(g.quick){draft.by=null;return finalize()}render()}
+function tapRes(r){if(!draft)return;draft.res=r;
+  if(r==='SACK'){draft.zone=null;draft.rec=null;if(!g.quick)draft.step='by'}
+  if(g.quick){draft.rec=null;draft.by=null;return finalize()}render()}
+function startSack(){
+  // during a conversion the sack belongs to the conversion (a second tap takes it back)
+  if(draft&&draft.kind==='conv'){if(draft.res==='SACK'){draft.res='G';draft.step=null;return render()}return tapRes('SACK')}
+  draft={kind:'sack',zone:null,res:'SACK',step:'by'};runMode=false;if(g.quick){draft.by=null;return finalize()}render()}
 function finalize(){
   const st=replay(),d=draft;draft=null;runMode=false;
   let e;
   const qbOf=sd=>g.curQb[sd]!=null?{qb:g.curQb[sd]}:{};
-  if(d.kind==='conv')e={t:'conv',side:d.side,pts:d.pts,zone:d.zone||null,rec:d.rec??null,res:d.res,...(d.res==='INT'?{dby:d.by??null}:{}),...qbOf(d.side)};
+  if(d.kind==='conv')e={t:'conv',side:d.side,pts:d.pts,zone:d.zone||null,rec:d.rec??null,res:d.res,...(d.res==='INT'||d.res==='SACK'?{dby:d.by??null}:{}),...qbOf(d.side)};
   else if(d.kind==='sack')e={t:'play',kind:'sack',zone:null,rec:null,res:'SACK',dby:d.by??null,fd:false,form:g.curForm[st.poss]||null,qb2:qbNext,annul:false};
   else e={t:'play',kind:d.kind,zone:d.zone,rec:d.rec??null,res:d.res,fd:!!d.fd,form:g.curForm[st.poss]||null,qb2:qbNext,annul:false,
     ...(d.res==='INT'?{dby:d.by??null}:{}),...(d.kind==='pass'?qbOf(st.poss):{})};
@@ -1193,7 +1198,7 @@ function hintText(){
   if(!g.quick&&postOn()&&!draft&&!runMode)return t('hPop');
   if(g.quick)return draft?t('hQuick2'):runMode?t('hRunQ'):t('hQuick');
   if(draft){
-    if(draft.step==='by')return draft.kind==='sack'?t('hSack'):t('hIntBy');
+    if(draft.step==='by')return draft.res==='SACK'?t('hSack'):t('hIntBy');
     if(draft.kind==='conv')return draft.zone?`${zoneName(draft.zone)} · <b>${t('convRes')[draft.res]}</b>. ${t('hNow')}`:t('hConv',draft.pts);
     return `${zoneName(draft.zone)} · <b>${t('res')[draft.res]}</b>. ${t('hNow')}`;
   }
@@ -1270,7 +1275,7 @@ function planBox(){const d=teamDoc(scKeyOf(g,'A'));if(!d||!d.plan)return '';
 function slotsHTML(s){
   const d=draft, slot=(lbl,val,on,cls='')=>`<div class="slot${on?' on':''}${val?' set':''} ${cls}"><small>${lbl}</small><b>${val||'—'}</b></div>`;
   const RES={C:t('tagC'),X:t('tagX'),R:t('tagR'),TD:'TD',INT:'INT',G:t('convRes').G,NG:t('convRes').NG};
-  if(d&&d.kind==='sack')return `<div class="slots">${slot(t('sack'),t('sack'),false,'r-SACK')}${slot(t('whoSack'),null,true)}</div>`;
+  if(d&&d.res==='SACK')return `<div class="slots">${slot(d.kind==='conv'?t('conv')+' '+d.pts+' pt':t('sack'),t('sack'),false,'r-SACK')}${slot(t('whoSack'),null,true)}</div>`;
   const by=d&&d.step==='by', numL=d&&d.kind==='run'||runMode?t('tRunner'):t('receiver');
   return `<div class="slots">${slot(t('tZone'),d&&d.zone?zoneName(d.zone):null,!d)}
     ${slot(d&&d.kind==='conv'?t('conv')+' '+d.pts+' pt':t('result'),d&&d.res?RES[d.res]:runMode?t('tagR'):null,false,d&&d.res?'r-'+d.res:'')}
@@ -1292,7 +1297,7 @@ function fieldStripHTML(st){
 function evLine(e){
   const R={C:t('tagC'),X:t('tagX'),R:t('tagR'),TD:'TD',INT:'INT',SACK:t('sack'),SF:t('safety'),BS:t('badSnap')};
   if(e.t==='pen')return {cls:'pen',h:e.foul?t('fouls')[e.foul]:t('penalty'),s:(e.team?sideName(e.team)+' · ':'')+(e.foul?t('penEff')[e.eff==='rep'&&e.cnt?'loss':e.eff]:t('penShort')[e.eff]||'')};
-  if(e.t==='conv')return {cls:e.res==='G'?'C':'X',h:`${t('conv')} ${e.pts} pt · ${t('convRes')[e.res]||e.res}`,s:[e.rec!=null?pk(e.rec):'',e.zone?zoneName(e.zone):''].filter(Boolean).join(' · '),tag:e.res==='G'?'+'+e.pts:''};
+  if(e.t==='conv')return {cls:e.res==='G'?'C':'X',h:`${t('conv')} ${e.pts} pt · ${t('convRes')[e.res]||e.res}`,s:[e.rec!=null?pk(e.rec):e.res==='SACK'&&e.dby!=null?pk(e.dby):'',e.zone?zoneName(e.zone):''].filter(Boolean).join(' · '),tag:e.res==='G'?'+'+e.pts:''};
   const h=e.nr&&e.res!=='TD'&&e.res!=='INT'?t('nrBtn'):e.kind==='sack'?t('sack')+(e.dby!=null?' · '+pk(e.dby):''):`${e.kind==='run'&&e.res!=='TD'?t('tagR'):R[e.res]}${e.zone?' · '+zoneName(e.zone):''}`;
   if(e.res==='SF'||e.res==='BS')return {cls:e.res==='SF'?'SACK':'X',h,s:e._dist!=null?ddTxt(e):ord(e._down)+' '+t('down'),tag:e.res==='SF'?'+2 '+sideName(other(e._side)):'',annul:e.annul};
   const dd=e._dist!=null?ddTxt(e):ord(e._down)+' '+t('down');
@@ -1405,11 +1410,11 @@ function regView(st){
   const nums=roster.map(n=>`<button class="n num ${ready?'ready':''}${n===lastRec?' last':''}" data-act="num" data-n="${n}">#${n}${gName(ns,n)?`<span class="nm">${esc(gName(ns,n))}</span>`:''}${!byStep&&cnt[n]?`<small>${cnt[n]} ${t('targets')}</small>`:''}${n===lastRec?`<i class="lastdot" title="${t('lastRec')}"></i>`:''}</button>`).join('')
     +`<button class="n none" data-act="nonum" ${ready?'':'disabled'} aria-label="${t('saveNoNum')}">?<small>${t('noNumShort')}</small></button>`
     +`<button class="n add" data-act="addnum" aria-label="${t('newNum')}">+</button>`;
-  const numLbl=byStep?(draft.kind==='sack'?t('whoSack'):t('whoInt')):t('receiver');
+  const numLbl=byStep?(draft.res==='SACK'?t('whoSack'):t('whoInt')):t('receiver');
   const numSub=byStep?`${sideName(ns)}, ${t('defense')}`:`${sideName(s)}, ${t('mostUsed')}`;
   let resRow='';
   if(draft&&!byStep&&draft.kind!=='sack'){
-    const opts=draft.kind==='conv'?[['G',t('convRes').G],['NG',t('convRes').NG],['INT','INT']]
+    const opts=draft.kind==='conv'?[['G',t('convRes').G],['NG',t('convRes').NG],['INT','INT'],['SACK',t('sack')]]
       :draft.kind==='run'?[['R',t('tagR')],['TD','TD']]
       :[['C',t('tagC')],['X',t('tagX')],['TD','TD'],['INT','INT']];
     resRow=`<div class="block"><div class="lbl"><span style="font:inherit;letter-spacing:inherit;text-transform:inherit">${t('result')}${qh('track')}</span><span>${g.quick?t('resSubQ'):t('resSub')}</span></div>
@@ -1441,7 +1446,7 @@ function regView(st){
         <button class="a" data-act="fd" aria-pressed="${draft?!!draft.fd:false}">${t('fd')}</button>
         <button class="a pen" data-act="pen">${t('penalty')}</button>
         <button class="a run" data-act="run" aria-pressed="${runMode||(draft&&draft.kind==='run')}">${t('run')}</button>
-        <button class="a sack" data-act="sack" aria-pressed="${!!(draft&&draft.kind==='sack')}">${t('sack')}</button>
+        <button class="a sack" data-act="sack" aria-pressed="${!!(draft&&draft.res==='SACK')}">${t('sack')}</button>
         <button class="a other" data-act="other">${t('otherBtn')}</button>
       </div>
       ${driveHTML(st)}
@@ -1488,7 +1493,7 @@ function anaHTML(){
   const P=anaPlays(false), all=anaPlays(true), base=anaBase();
   const passes=P.filter(isPassLike), runs=P.filter(e=>e.kind==='run');
   const comp=passes.filter(isComp).length, TL=t('tiles');
-  const tiles=conv?[[passes.length,t('convTries')],[pct(comp,passes.length),t('convGood')],[passes.filter(e=>e.res==='INT').length,'INT'],
+  const tiles=conv?[[passes.length,t('convTries')],[pct(comp,passes.length),t('convGood')],[passes.filter(e=>e.res==='INT').length,'INT'],[passes.filter(e=>e.res==='SACK').length,t('sacks')],
       [passes.filter(e=>e.res==='G'&&e.pts===1).length+'/'+passes.filter(e=>e.pts===1).length,'1 pt'],[passes.filter(e=>e.res==='G'&&e.pts===2).length+'/'+passes.filter(e=>e.pts===2).length,'2 pts']]
     :[[passes.length,TL[0]],[pct(comp,passes.length),TL[1]],[P.filter(e=>e.res==='TD').length,TL[2]],
       [passes.filter(e=>e.res==='INT').length,TL[3]],[runs.length,TL[4]],[base.filter(e=>e.kind==='sack').length,t('sacks')],[P.filter(e=>e.fd||e._autoFd).length,TL[5]],[P.filter(e=>e.qb2).length,TL[6]]];
@@ -1496,14 +1501,14 @@ function anaHTML(){
   const Y=P.filter(e=>e.t==='play'&&ydsOf(e)!=null), hasY=!conv&&Y.length>0, sum=(l,k)=>l.reduce((a,e)=>a+((k==='yds'?ydsOf(e):e[k])||0),0), avg=l=>l.length?(sum(l,'yds')/l.length).toFixed(1):'-';
   if(hasY){const TY=t('tilesY');tiles.push([sum(Y,'yds'),TY[0]],[avg(Y),TY[1]],[Y.filter(e=>ydsOf(e)>=15).length,TY[2]])}
   zoneSrc={};
-  const by={};all.filter(e=>e.kind!=='sack').forEach(e=>{const k=e.rec==null?'?':e.rec;(by[k]=by[k]||[]).push(e)});
+  const by={};all.filter(e=>e.res!=='SACK').forEach(e=>{const k=e.rec==null?'?':e.rec;(by[k]=by[k]||[]).push(e)});
   const rows=Object.entries(by).map(([k,l])=>{const p=l.filter(isPassLike);return{k,t:p.length,c:p.filter(isComp).length,td:l.filter(e=>e.res==='TD').length,int:p.filter(e=>e.res==='INT').length,r:l.filter(e=>e.kind==='run').length,
       y:sum(l.filter(e=>e.res!=='INT'),'yds'),yac:sum(l,'yac'),hy:l.some(e=>ydsOf(e)!=null)}})
     .sort((a,b)=>b.t-a.t||b.r-a.r);
   const tbody=rows.map(r=>`<tr data-act="anrec" data-r="${esc(r.k)}" aria-selected="${String(an.rec)===r.k}"><td class="jn">${r.k==='?'?t('noNum'):plab(r.k,an.side)}</td><td>${r.t}</td><td>${r.c}</td><td>${pct(r.c,r.t)}</td>${hasY?`<td>${r.hy?r.y:'-'}</td><td>${r.hy?r.yac:'-'}</td>`:''}<td>${r.td}</td><td>${r.int}</td><td>${r.r}</td></tr>`).join('');
   const thP2=hasY?[...t('thP').slice(0,4),lang==='pt'?'Jd':'Yds','YAC',...t('thP').slice(4)]:t('thP');
   // by QB and by play name (tape review fields)
-  const qbs={};all.filter(e=>e.qb!=null&&isPassLike(e)).forEach(e=>{(qbs[e.qb]=qbs[e.qb]||[]).push(e)});
+  const qbs={};all.filter(e=>e.qb!=null&&e.res!=='SACK'&&isPassLike(e)).forEach(e=>{(qbs[e.qb]=qbs[e.qb]||[]).push(e)});
   const qrows=Object.entries(qbs).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const q=qbLine(l);return `<tr><td class="jn">${plab(k,an.side)}</td><td>${q.n}</td><td>${q.c}</td><td>${pct(q.c,q.n)}</td>
       <td>${q.yds}</td><td>${q.air}</td><td>${q.td}</td><td>${q.int}</td><td>${q.fd}</td><td>${q.rt}</td></tr>`}).join('');
   const calls={};all.filter(e=>e.call).forEach(e=>{(calls[e.call]=calls[e.call]||[]).push(e)});
@@ -1831,12 +1836,12 @@ function scoutView(){
   tables+=tbl(t('scByCall'),t('thScCall'),Object.entries(cm).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const p=l.filter(isPassLike), y=l.filter(e=>ydsOf(e)!=null);
     return tr('call',k,sc.call===k,[esc(k),l.length,pct(p.length,l.filter(e=>e.kind!=='sack').length),pct(p.filter(isComp).length,p.length),y.length?(y.reduce((a,e)=>a+ydsOf(e),0)/y.length).toFixed(1):'-',l.filter(e=>e.res==='TD').length,
       [1,2,3,4].map(d=>{const n=l.filter(e=>e._down===d).length;return n?ord(d)+' '+n:''}).filter(Boolean).join(' · ')])}).join(''));
-  const RL=fil(off,'rec').filter(e=>e.kind!=='sack'), rm={};RL.forEach(e=>{const k=e.rec==null?'?':e.rec;(rm[k]=rm[k]||[]).push(e)});
+  const RL=fil(off,'rec').filter(e=>e.res!=='SACK'), rm={};RL.forEach(e=>{const k=e.rec==null?'?':e.rec;(rm[k]=rm[k]||[]).push(e)});
   const nT=RL.filter(isPassLike).length;
   tables+=tbl(t('scTargets'),t('thScRec'),Object.entries(rm).map(([k,l])=>({k,l,p:l.filter(isPassLike)})).sort((a,b)=>b.p.length-a.p.length||b.l.length-a.l.length).map(({k,l,p})=>{
     const z=scTop(p.filter(e=>e.zone),e=>e.zone);
     return tr('rec',k==='?'?'':k,String(sc.rec)===k,[k==='?'?t('noNum'):pk(k)+(pName(team.key,k)?`<small class="pn">${esc(pName(team.key,k))}</small>`:''),p.length,pct(p.length,nT),pct(p.filter(isComp).length,p.length),l.filter(e=>e.res==='TD').length,l.filter(e=>e.kind==='run').length,z?zoneName(z[0]):'-'])}).join(''));
-  const qm={};P.filter(e=>isPassLike(e)&&e.qb!=null).forEach(e=>{(qm[e.qb]=qm[e.qb]||[]).push(e)});
+  const qm={};P.filter(e=>isPassLike(e)&&e.res!=='SACK'&&e.qb!=null).forEach(e=>{(qm[e.qb]=qm[e.qb]||[]).push(e)});
   tables+=tbl(t('scQbs'),t('thScQb'),Object.entries(qm).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const q=qbLine(l);return `<tr><td class="jn">${pk(k)}${pName(team.key,k)?`<small class="pn">${esc(pName(team.key,k))}</small>`:''}</td><td>${q.n}</td><td>${q.c}</td><td>${pct(q.c,q.n)}</td><td>${q.yds}</td><td>${q.td}</td><td>${q.int}</td><td>${q.fd}</td><td>${q.rt}</td></tr>`}).join(''));
   // the scouted team on defense: where opponents throw on them, and who makes the plays
   const dfp=dp.filter(e=>e.zone&&!isGL(e.zone));
@@ -1879,9 +1884,9 @@ function logView(){
     if(e.t==='poss')return `<div class="ev"><span class="sd ${other(e._side)}"></span><span class="dn">⇄</span><span class="tx">${t('possManual')}</span><span class="ops">${delB(e)}</span></div>`;
     if(e.t==='half')return `<div class="ev"><span class="sd"></span><span class="dn">½</span><span class="tx"><b>${t('halfT')}</b></span><span class="ops">${delB(e)}</span></div>`;
     if(e.t==='conv'){
-      const rt={G:`<span class="tag C">${t('convRes').G}</span>`,NG:`<span class="tag X">${t('convRes').NG}</span>`,INT:'<span class="tag INT">INT</span>'}[e.res];
-      return `<div class="ev">${sd(e)}<span class="dn">+${e.pts}</span><span class="tx"><b>${gTxt(e._side,e.rec)}</b>${rt}<span class="tag">${t('conv')}</span>${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}
-        ${e.res==='INT'?`<span class="tag">${t('byTag',e.dby,gName(other(e._side),e.dby))}</span>${e.ret?`<span class="tag TD">${t('retTag',e.ret)}</span>`:''}`:''}</span><span class="ops">${delB(e)}</span></div>`;
+      const rt={G:`<span class="tag C">${t('convRes').G}</span>`,NG:`<span class="tag X">${t('convRes').NG}</span>`,INT:'<span class="tag INT">INT</span>',SACK:`<span class="tag INT">${t('sack')}</span>`}[e.res];
+      return `<div class="ev">${sd(e)}<span class="dn">+${e.pts}</span><span class="tx">${e.res==='SACK'?'':`<b>${gTxt(e._side,e.rec)}</b>`}${rt}<span class="tag">${t('conv')}</span>${e.zone?`<span class="tag">${zoneName(e.zone)}</span>`:''}
+        ${e.res==='INT'||e.res==='SACK'?`<span class="tag">${t('byTag',e.dby,gName(other(e._side),e.dby))}</span>${e.ret?`<span class="tag TD">${t('retTag',e.ret)}</span>`:''}`:''}</span><span class="ops">${delB(e)}</span></div>`;
     }
     const resTag={C:`<span class="tag C">${t('tagC')}</span>`,X:`<span class="tag X">${t('tagX')}</span>`,R:`<span class="tag">${t('tagR')}</span>`,TD:'<span class="tag TD">TD</span>',INT:'<span class="tag INT">INT</span>',SACK:`<span class="tag INT">${t('sack')}</span>`,SF:`<span class="tag INT">${t('safety')}</span>`,BS:`<span class="tag X">${t('badSnap')}</span>`}[e.res];
     return `<div class="ev ${e.annul?'annul':''}">${sd(e)}<span class="dn">${ord(e._down)}</span>
@@ -1984,7 +1989,7 @@ function tapePanel0(){
       <button class="tn" data-act="tadj" data-k="${k}" data-d="1" aria-label="+1">+</button><button class="tn kp" data-act="tkp" data-k="${k}">123</button></div>
     <div class="tq">${[-5,0,3,5,10,15,20,30].map(n=>`<button class="tn num" data-act="tset" data-k="${k}" data-n="${n}" aria-pressed="${val===n}">${n>0?'+'+n:n}</button>`).join('')}</div></div>`;
   // the play itself, as tracked live (fix it if needed)
-  const resOpts=conv?[['G',t('convRes').G],['NG',t('convRes').NG],['INT','INT']]:e.kind==='run'?[['R',t('tagR')],['TD','TD']]:e.kind==='sack'?[]:[['C',t('tagC')],['X',t('tagX')],['TD','TD'],['INT','INT']];
+  const resOpts=conv?[['G',t('convRes').G],['NG',t('convRes').NG],['INT','INT'],['SACK',t('sack')]]:e.kind==='run'?[['R',t('tagR')],['TD','TD']]:e.kind==='sack'?[]:[['C',t('tagC')],['X',t('tagX')],['TD','TD'],['INT','INT']];
   const gl=tp.gl!=null?tp.gl:(conv||isGL(e.zone));
   let zones='';const ROWS=gl?t('glRows'):t('rows'),COLS=t('cols');
   for(let r=0;r<4;r++)for(let c=0;c<3;c++){const z=(gl?'g':'')+r+c;
@@ -1995,7 +2000,7 @@ function tapePanel0(){
     ${resOpts.length?`<div class="resrow">${resOpts.map(([v,l])=>`<button class="rb rb-${v}" data-act="tset" data-k="res" data-s="${v}" aria-pressed="${e.res===v}">${l}</button>`).join('')}${!conv&&(e.res==='C'||e.res==='R')?`<button class="rb" data-act="tbool" data-k="fd" aria-pressed="${!!(e.fd||e._autoFd)}">${t('fd')}${e._autoFd&&!e.fd?' <small>'+t('fdAuto')+'</small>':''}</button>`:''}
       ${!conv&&e.res==='INT'?`<button class="rb rb-TD" data-act="tbool" data-k="pick6" aria-pressed="${!!e.pick6}">${t('tPick6')}</button>`:''}
       ${conv&&e.res==='INT'?`<button class="rb rb-TD" data-act="tset" data-k="ret" data-n="${e.pts}" aria-pressed="${!!e.ret}">${t('retTag',e.pts)}</button>`:''}</div>`:''}
-    ${e.kind==='sack'?'':`<div class="tzhead"><span class="lbl2">${t('tZone')}</span><div class="seg"><button data-act="tgl" data-v="0" aria-pressed="${!gl}">${t('mapField')}</button><button data-act="tgl" data-v="1" aria-pressed="${gl}">GL</button></div></div>
+    ${e.res==='SACK'?'':`<div class="tzhead"><span class="lbl2">${t('tZone')}</span><div class="seg"><button data-act="tgl" data-v="0" aria-pressed="${!gl}">${t('mapField')}</button><button data-act="tgl" data-v="1" aria-pressed="${gl}">GL</button></div></div>
     <div class="tzones">${zones}</div>
     <span class="lbl2">${e.kind==='run'?t('tRunner'):t('receiver')}</span>${nums('rec',s,e.rec??null)}`}
     ${e.res==='INT'||e.res==='SACK'?`<span class="lbl2">${e.res==='SACK'?t('whoSack'):t('whoInt')} · ${sideName(other(s))}</span>${nums('dby',other(s),e.dby??null)}`:''}`;
@@ -2218,6 +2223,8 @@ function tapeSet(k,v){
   }
   if(k==='pts'&&e.ret)patch.ret=v;
   if(k==='res'&&v!=='C'&&v!=='R')patch.fd=false;
+  if(k==='res'&&e.t==='conv'&&v==='SACK')Object.assign(patch,{zone:null,rec:null,pbu:null});
+  if(k==='res'&&v!==e.res&&e.res==='SACK')patch.dby=null;
   if(k==='res'&&v!=='INT'&&e.res==='INT'){patch.dby=null;patch.pick6=null}
   act(grp=>chEv(e,patch,grp));
 }
